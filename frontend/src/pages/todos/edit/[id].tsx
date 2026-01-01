@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import TodoForm from '../../../components/TodoForm';
 import { useAuth } from '../../../hooks/useAuth';
@@ -10,8 +10,13 @@ const EditTodoPage: React.FC = () => {
   const { id } = router.query;
   const { isAuthenticated } = useAuth();
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/auth/signin');
+    }
+  }, [isAuthenticated, router]);
+
   if (!isAuthenticated) {
-    router.push('/auth/signin');
     return null;
   }
 
@@ -22,6 +27,14 @@ const EditTodoPage: React.FC = () => {
     title: 'Sample Todo Title',
     description: 'Sample description for the todo',
     completed: false
+  };
+
+  const handleFormSubmit = () => {
+    router.push('/todos');
+  };
+
+  const handleFormCancel = () => {
+    router.push('/todos');
   };
 
   return (
@@ -49,8 +62,8 @@ const EditTodoPage: React.FC = () => {
               </div>
               <TodoForm
                 initialTodo={placeholderTodo}
-                onSubmit={() => router.push('/todos')}
-                onCancel={() => router.push('/todos')}
+                onSubmit={handleFormSubmit}
+                onCancel={handleFormCancel}
               />
             </div>
           </div>

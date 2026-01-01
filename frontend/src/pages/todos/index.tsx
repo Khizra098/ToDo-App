@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import TodoList from '../../components/TodoList';
 import TodoForm from '../../components/TodoForm';
@@ -37,8 +37,13 @@ const TodosPage: React.FC = () => {
     setEditingTodo(null);
   };
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/auth/signin');
+    }
+  }, [isAuthenticated, router]);
+
   if (!isAuthenticated) {
-    router.push('/auth/signin');
     return null;
   }
 
