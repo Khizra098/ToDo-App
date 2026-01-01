@@ -5,6 +5,13 @@ description: "Task list template for feature implementation"
 
 # Tasks: [FEATURE NAME]
 
+**Constitutional Compliance**: All tasks must follow Evolution of Todo Constitution principles
+- Spec-Driven Development: Tasks derived from approved specifications and plans
+- Agent Behavior: No feature invention beyond approved specifications
+- Phase Governance: Tasks aligned with current phase requirements
+- Technology Constraints: Implementation uses approved technology stack per phase (Phase I: console only, Phase II: web app with Neon/Next.js, Phase III+: advanced infrastructure)
+- Quality Principles: Tasks ensure clean architecture and separation of concerns
+
 **Input**: Design documents from `/specs/[###-feature-name]/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 

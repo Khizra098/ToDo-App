@@ -2,6 +2,14 @@
 
 Auto-generated from all feature plans. Last updated: [DATE]
 
+## Constitutional Compliance
+All development must comply with the Evolution of Todo Constitution:
+- Spec-Driven Development: Follow mandatory workflow (Constitution → Specs → Plan → Tasks → Implement)
+- Agent Behavior: No feature invention beyond approved specifications
+- Phase Governance: Scope aligned with current phase requirements
+- Technology Constraints: Use approved technology stack per phase (Phase I: console only, Phase II: web app with Neon/Next.js, Phase III+: advanced infrastructure)
+- Quality Principles: Follow clean architecture with separation of concerns
+
 ## Active Technologies
 
 [EXTRACTED FROM ALL PLAN.MD FILES]

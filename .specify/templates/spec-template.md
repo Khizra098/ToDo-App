@@ -1,9 +1,18 @@
 # Feature Specification: [FEATURE NAME]
 
-**Feature Branch**: `[###-feature-name]`  
-**Created**: [DATE]  
-**Status**: Draft  
+**Feature Branch**: `[###-feature-name]`
+**Created**: [DATE]
+**Status**: Draft
 **Input**: User description: "$ARGUMENTS"
+
+## Constitutional Compliance
+
+This specification must comply with the Evolution of Todo Constitution:
+- Spec-Driven Development: Follows mandatory workflow (Constitution → Specs → Plan → Tasks → Implement)
+- Agent Behavior: No feature invention beyond approved requirements
+- Phase Governance: Scope aligned with current phase requirements
+- Technology Constraints: Uses approved technology stack per phase (Phase I: console only, Phase II: web app with Neon/Next.js, Phase III+: advanced infrastructure)
+- Quality Principles: Follows clean architecture principles
 
 ## User Scenarios & Testing *(mandatory)*
 

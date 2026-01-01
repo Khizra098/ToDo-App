@@ -31,7 +31,12 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+This plan must comply with the Evolution of Todo Constitution:
+- Spec-Driven Development: Plan follows approved specification
+- Agent Behavior: No feature invention beyond approved specs
+- Phase Governance: Scope aligned with current phase requirements
+- Technology Constraints: Uses approved technology stack per phase (Phase I: console only, Phase II: web app with Neon/Next.js, Phase III+: advanced infrastructure)
+- Quality Principles: Follows clean architecture with clear separation of concerns
 
 ## Project Structure
 
