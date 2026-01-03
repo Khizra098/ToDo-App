@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell Get-Content \"C:\\\\Users\\\\Aqsa\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\D--Q4-todo-app\\\\tasks\\\\b47f9ce.output\")"
+    ]
+  }
+}

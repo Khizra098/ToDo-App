@@ -36,7 +36,10 @@ valid_tokens = set()
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plain password against a hashed password"""
     # hashed_password is in format "salt:hash"
-    salt, stored_hash = hashed_password.split(':')
+    parts = hashed_password.split(':', 1)  # Split only on the first colon
+    if len(parts) != 2:
+        return False
+    salt, stored_hash = parts
     return hashlib.sha256(salt.encode() + plain_password.encode()).hexdigest() == stored_hash
 
 def get_password_hash(password: str) -> str:
@@ -58,27 +61,35 @@ async def signup(request: SignupRequest, session: Session = Depends(get_session)
     if len(request.password.encode('utf-8')) > 72:
         raise HTTPException(status_code=400, detail="Password must be no more than 72 bytes long")
 
-    # Check if user with this email already exists
-    existing_user = session.query(User).filter(User.email == request.email).first()
-    if existing_user:
-        raise HTTPException(status_code=409, detail="User with this email already exists")
+    try:
+        # Check if user with this email already exists
+        existing_user = session.query(User).filter(User.email == request.email).first()
+        if existing_user:
+            raise HTTPException(status_code=409, detail="User with this email already exists")
 
-    # Hash the password
-    hashed_password = get_password_hash(request.password)
+        # Hash the password
+        hashed_password = get_password_hash(request.password)
 
-    # In a real implementation, this would connect to Better Auth
-    # For now, we'll create a mock user and token
-    user_id = str(uuid.uuid4())
-    new_user = User(id=user_id, email=request.email, password=hashed_password)
-    session.add(new_user)
-    session.commit()
-    session.refresh(new_user)
+        # Create new user
+        new_user = User(email=request.email, password=hashed_password)
+        session.add(new_user)
+        session.commit()
+        session.refresh(new_user)
 
-    # Generate mock token
-    token = str(uuid.uuid4())
-    valid_tokens.add(token)
+        # Generate mock token
+        token = str(uuid.uuid4())
+        valid_tokens.add(token)
+        store_token_user_mapping(token, new_user.id)
 
-    return {"user": {"id": new_user.id, "email": new_user.email}, "token": token}
+        return {"user": {"id": new_user.id, "email": new_user.email}, "token": token}
+    except HTTPException:
+        # Re-raise HTTP exceptions as-is
+        raise
+    except Exception as e:
+        # Log the error for debugging
+        print(f"Signup error: {str(e)}")
+        session.rollback()
+        raise HTTPException(status_code=500, detail="Failed to create account. Please try again.")
 
 
 @router.post("/signin", response_model=AuthResponse)
@@ -92,15 +103,21 @@ async def signin(request: SigninRequest, session: Session = Depends(get_session)
     # Generate mock token
     token = str(uuid.uuid4())
     valid_tokens.add(token)
+    store_token_user_mapping(token, user.id)
 
     return {"user": {"id": user.id, "email": user.email}, "token": token}
 
+
+# Get user ID from token - in a real implementation this would be part of Better Auth
+token_user_mapping = {}
 
 @router.post("/signout")
 async def signout(credentials: HTTPAuthorizationCredentials = Depends(security)):
     token = credentials.credentials
     if token in valid_tokens:
         valid_tokens.remove(token)
+        if token in token_user_mapping:
+            del token_user_mapping[token]
         return {"message": "Successfully signed out"}
     else:
         raise HTTPException(status_code=401, detail="Invalid token")
@@ -115,6 +132,42 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)) 
             detail="Invalid or expired token",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    # In a real implementation, this would return the user ID from Better Auth
-    # For demo, we'll just return a placeholder
-    return "demo_user_id"
+    # Return the user ID associated with the token
+    return token_user_mapping.get(token, "unknown_user_id")
+
+
+def store_token_user_mapping(token: str, user_id: str):
+    """Store the mapping between token and user ID"""
+    token_user_mapping[token] = user_id
+
+
+@router.get("/me")
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security), session: Session = Depends(get_session)):
+    """Get current user details based on token"""
+    token = credentials.credentials
+    if token not in valid_tokens:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # Get user ID from token mapping
+    user_id = token_user_mapping.get(token)
+    if not user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # Get user from database
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return {"id": user.id, "email": user.email}

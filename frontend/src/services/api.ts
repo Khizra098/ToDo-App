@@ -6,7 +6,7 @@ class ApiService {
 
   constructor() {
     this.api = axios.create({
-      baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
+      baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001',
       headers: {
         'Content-Type': 'application/json',
       },
@@ -61,6 +61,16 @@ class ApiService {
     const response = await this.api.post('/api/auth/signout');
     this.clearToken();
     return response.data;
+  }
+
+  async getCurrentUser() {
+    try {
+      const response = await this.api.get('/api/auth/me');
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching current user:', error);
+      throw error;
+    }
   }
 
   // Todo endpoints

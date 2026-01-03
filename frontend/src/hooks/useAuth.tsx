@@ -29,11 +29,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (storedToken) {
       api.setToken(storedToken);
       setToken(storedToken);
-      // In a real app, you might want to fetch user details here
-      // For now, we'll just set a placeholder user
-      setUser({ id: 'demo_user', email: 'demo@example.com' });
+
+      // Fetch actual user details from the backend
+      const fetchUserDetails = async () => {
+        try {
+          const userData = await api.getCurrentUser();
+          setUser(userData);
+        } catch (error) {
+          console.error('Failed to fetch user details:', error);
+          // If fetching user details fails, clear the invalid token
+          localStorage.removeItem('auth_token');
+          api.clearToken();
+          setToken(null);
+          setUser(null);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      fetchUserDetails();
+    } else {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   const signup = async (email: string, password: string) => {
